@@ -1,0 +1,7 @@
+index=windows EventCode=4625
+| eval src_ip=coalesce(src_ip, IpAddress), user=coalesce(user, TargetUserName)
+| where isnotnull(src_ip) AND src_ip!="-" AND isnotnull(user)
+| sort 0 _time
+| streamstats time_window=5m count AS failures BY src_ip user
+| where failures=5
+| table _time src_ip user failures
