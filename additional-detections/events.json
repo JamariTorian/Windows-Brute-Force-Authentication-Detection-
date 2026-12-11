@@ -1,0 +1,55 @@
+[
+  {
+    "id": 1,
+    "kind": "powershell",
+    "event_id": 4104,
+    "script": "Synthetic indicator: FromBase64String"
+  },
+  {
+    "id": 2,
+    "kind": "powershell",
+    "event_id": 4104,
+    "script": "Get-Date"
+  },
+  {
+    "id": 3,
+    "kind": "process_access",
+    "event_id": 10,
+    "target": "C:\\Windows\\System32\\lsass.exe",
+    "access": "0x1010"
+  },
+  {
+    "id": 4,
+    "kind": "process_access",
+    "event_id": 10,
+    "target": "notepad.exe",
+    "access": "0x1010"
+  },
+  {
+    "id": 5,
+    "kind": "email",
+    "sender_domain": "example.org",
+    "reply_domain": "example.net"
+  },
+  {
+    "id": 6,
+    "kind": "email",
+    "sender_domain": "example.org",
+    "reply_domain": "example.org",
+    "attachment": "report.pdf"
+  },
+  {
+    "id": 7,
+    "kind": "account",
+    "event_id": 4720,
+    "local": true,
+    "approved": false
+  },
+  {
+    "id": 8,
+    "kind": "account",
+    "event_id": 4720,
+    "local": true,
+    "approved": true
+  }
+]
