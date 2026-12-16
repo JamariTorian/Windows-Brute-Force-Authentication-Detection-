@@ -1,22 +1,85 @@
 # Windows Brute Force Authentication Detection
 
-Defensive SOC lab mapped to [MITRE ATT&CK T1110.001](https://attack.mitre.org/techniques/T1110/001/). Detects five failed Windows logons (4625) from one source against one account in a rolling five-minute window. Alerts are candidates for investigation, not proof of an attack.
+[![SOC Detection CI](https://github.com/JamariTorian/Windows-Brute-Force-Authentication-Detection-/actions/workflows/soc-detection-ci.yml/badge.svg)](https://github.com/JamariTorian/Windows-Brute-Force-Authentication-Detection-/actions/workflows/soc-detection-ci.yml)
+
+**Jamari Torian | Detection Engineering • SOC Operations • Python • Splunk • Microsoft Sentinel**
+
+A defensive security operations lab that identifies potential password guessing by correlating Windows failed logons (Event ID 4625). Alerts are investigation candidates, not evidence of compromise. No real attack traffic is generated.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Windows Security telemetry] --> B[Normalized synthetic CSV]
+    B --> C[Python rolling-window detector]
+    C --> D[Investigation alert]
+    D --> E[SOC triage and response]
+    A -. deployment template .-> F[Splunk / Sentinel / Sigma]
+    F -. candidate alert .-> E
+```
+
+## Detection specification
+
+| Parameter | Default |
+|---|---|
+| MITRE ATT&CK | [T1110.001: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) / Credential Access |
+| Event | 4625 — failed account logon |
+| Correlation key | Source IP + target account |
+| Threshold | 5 failures in a rolling 5-minute interval, inclusive |
+| Python alert behavior | Emit at each upward threshold crossing; re-arm after the count drops below threshold |
+| Suggested severity | Medium; escalate based on corroborating evidence |
+
+Python normalizes IP addresses (including IPv4-mapped IPv6), treats Windows account names case-insensitively, orders events by UTC timestamp, rejects invalid relevant timestamps, and skips unavailable source/account identifiers. Successful logons do not contribute to this failure counter.
 
 ## Run locally
-Requires Python 3; no external packages.
+
+Python 3.11–3.13 targeted by CI; no runtime dependencies.
 
 ```sh
 python detect.py sample-logs.csv
+python detect.py sample-logs.csv --threshold 5 --window-minutes 5 --json
 python -m unittest -v
 ```
 
-Expected: one alert for labuser at 10:04, six passing tests. All data is synthetic and uses documentation IP addresses.
+Expected sample: one alert for `labuser` from `192.0.2.10` at 10:04 UTC (January 1, 2026). The original six tests are retained and expanded to 21. See [validation evidence](evidence/README.md).
 
-## Splunk
-Import Windows Security logs with failed-logon auditing enabled. Adapt index and field names in detection.spl to your environment. Search over a sufficient lookback and validate against known events before scheduling. Deduplicate overlapping scheduled searches. SPL is supplied as a starter rule and has not been executed in Splunk.
+Input CSV columns: `timestamp,event_id,src_ip,user`. Use ISO 8601 timestamps; offset-free values are assumed UTC for this lab. For real exports, normalize account domain (e.g. DOMAIN\\user) and use explicit UTC offsets. Input is loaded into memory and sorted; identical rows count as separate events. Deduplicate by source event identity upstream.
 
-## Investigation
-Review logon type, source, target account, event status/substatus, and subsequent successful logons (4624). Correlate endpoint and identity telemetry. Escalate suspicious activity and follow approved containment procedures. Common false positives include stale credentials and user typing errors.
+## SIEM detection content
 
-## Limitations
-Threshold is illustrative; tune for baseline. This rule does not detect distributed password spraying or all slow attacks. Python emits an alert when the rolling count reaches five, not on every subsequent failure. CSV timestamps must be consistent ISO timestamps. No real attack traffic is generated.
+| Platform | Rule | Status |
+|---|---|---|
+| Python | [detect.py](detect.py) | Locally tested on synthetic fixtures |
+| Splunk | [detection.spl](detection.spl) | Experimental SPL; live execution pending |
+| Microsoft Sentinel | [brute-force.kql](detections/sentinel/brute-force.kql) | Experimental KQL; live execution pending |
+| Sigma | [base + correlation rules](detections/sigma/windows_failed_logon.yml) | YAML syntax checked; backend conversion pending |
+
+Read the [SIEM deployment and validation guide](docs/siem-validation.md) before scheduling searches. Sigma and KQL may return sustained matches; they do not promise Python's exact threshold-crossing suppression.
+
+## SOC investigation and response
+
+1. Validate source, target account, event timestamps and failed-logon count.
+2. Examine event status/substatus, logon type, host, account privileges and historical baseline.
+3. Correlate subsequent 4624 successful logons, endpoint, network and identity telemetry.
+4. Determine whether stale credentials or legitimate user activity explain the alert.
+5. Escalate suspected malicious activity and follow authorized containment procedures.
+
+See the [incident response playbook](docs/incident-response.md) and [NIST SP 800-53 Rev. 5 control mapping](docs/nist-control-mapping.md).
+
+## Testing and evidence
+
+- Synthetic [CSV](sample-logs.csv) uses documentation IP addresses.
+- [Automated tests](test_detect.py) cover sorting, exact time boundaries, independent correlation keys, suppression, configurable parameters, normalization and error handling.
+- [GitHub Actions](.github/workflows/soc-detection-ci.yml) tests Python 3.11, 3.12 and 3.13, including the existing additional labs; the live badge reflects GitHub's latest workflow state.
+- Original [four additional defensive detections](additional-detections/README.md) are preserved.
+- [Evidence](evidence/README.md) differentiates locally executed synthetic tests from genuine lab telemetry.
+
+## Limitations and tuning
+
+Five failures in five minutes is illustrative, not a production baseline. Stale credentials, password typos, service accounts and shared IPs may generate false positives. Distributed password spraying, low-and-slow guessing, offline cracking and authentication methods not producing 4625 can be missed. Account aliases and shared network egress may require additional enrichment. No automated containment is performed. Production ingestion, field mappings, duplication, retention and alert suppression need validation.
+
+## Author
+
+**Jamari Torian** — IT Professional | Cybersecurity Practitioner | CCSJP
+
+For defensive education, authorized monitoring and detection engineering only.

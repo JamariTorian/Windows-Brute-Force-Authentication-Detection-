@@ -1,0 +1,22 @@
+// Windows SecurityEvent table. Rolling 5m, including both boundaries.
+// Bounded lab lookback; tune performance and schedule before deployment.
+let Window = 5m;
+let Threshold = 5;
+let Failed = materialize(
+    SecurityEvent
+    | where TimeGenerated >= ago(15m) and EventID == 4625
+    | extend Source = trim(" ", tostring(IpAddress)),
+             User = tolower(trim(" ", tostring(TargetAccount)))
+    | where Source !in~ ("", "-", "unknown", "n/a", "null", "0.0.0.0", "::")
+        and User !in ("", "-", "unknown", "n/a", "null")
+    | summarize Hits = count() by Source, User, TimeGenerated
+);
+Failed
+| project Source, User, AlertTime = TimeGenerated
+| where AlertTime >= ago(5m)
+| join kind=inner (Failed | project Source, User, FailureTime = TimeGenerated, Hits) on Source, User
+| where FailureTime between ((AlertTime - Window) .. AlertTime)
+| summarize Failures = sum(Hits), FirstFailure = min(FailureTime) by Source, User, AlertTime
+| where Failures >= Threshold
+| extend Technique = "T1110.001", Severity = "Medium"
+| order by AlertTime asc

@@ -11,7 +11,9 @@ permissions:
 jobs:
   detection-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13']
     steps:
@@ -19,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Compile Python modules
+        run: python -m compileall -q detect.py test_detect.py additional-detections
       - name: Test Windows brute force detection
         run: python -m unittest discover -s . -p 'test_detect.py' -v
       - name: Run brute force sample

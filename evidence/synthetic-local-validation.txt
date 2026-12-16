@@ -1,0 +1,47 @@
+Local validation: 2026-12-16 (synthetic data only)
+Python 3.12.16
+$ python -m unittest -v
+test_alert (test_detect.Tests.test_alert) ... ok
+test_below_threshold (test_detect.Tests.test_below_threshold) ... ok
+test_boundary (test_detect.Tests.test_boundary) ... ok
+test_cli_invalid_header (test_detect.Tests.test_cli_invalid_header) ... ok
+test_cli_sample_json (test_detect.Tests.test_cli_sample_json) ... ok
+test_configurable (test_detect.Tests.test_configurable) ... ok
+test_empty (test_detect.Tests.test_empty) ... ok
+test_invalid_timestamp (test_detect.Tests.test_invalid_timestamp) ... ok
+test_ipv6 (test_detect.Tests.test_ipv6) ... ok
+test_just_outside_boundary (test_detect.Tests.test_just_outside_boundary) ... ok
+test_missing_and_invalid_identity (test_detect.Tests.test_missing_and_invalid_identity) ... ok
+test_missing_field (test_detect.Tests.test_missing_field) ... ok
+test_normalization (test_detect.Tests.test_normalization) ... ok
+test_out_of_order (test_detect.Tests.test_out_of_order) ... ok
+test_same_timestamp (test_detect.Tests.test_same_timestamp) ... ok
+test_separate_sources (test_detect.Tests.test_separate_sources) ... ok
+test_separate_users (test_detect.Tests.test_separate_users) ... ok
+test_spread_out (test_detect.Tests.test_spread_out) ... ok
+test_success (test_detect.Tests.test_success) ... ok
+test_suppression_and_rearm (test_detect.Tests.test_suppression_and_rearm) ... ok
+test_timezones (test_detect.Tests.test_timezones) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.135s
+
+OK
+$ python detect.py sample-logs.csv
+ALERT: {'timestamp': '2026-01-01T10:04:00', 'src_ip': '192.0.2.10', 'user': 'labuser', 'failures': 5, 'technique': 'T1110.001'}
+Total alerts: 1
+$ (cd additional-detections && python -m unittest -v && python detect.py)
+test_samples (test_detect.DetectionTests.test_samples) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+{"id": 1, "technique": "T1059.001", "status": "investigate"}
+{"id": 3, "technique": "T1003.001", "status": "investigate"}
+{"id": 5, "technique": "T1566", "status": "investigate"}
+{"id": 7, "technique": "T1136.001", "status": "investigate"}
+$ python -m compileall -q detect.py test_detect.py additional-detections
+Compilation OK
+Sigma: YAML parsed (2 documents); reference, threshold and timespan checks OK.
+Sigma backend conversion and live SPL/KQL execution: not performed.
