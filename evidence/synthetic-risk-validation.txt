@@ -1,0 +1,90 @@
+AuthGuard validation: 2026-12-16 | synthetic fixtures only
+Python 3.12.16
+Streamlit 1.68.0
+$ python -m unittest -v test_detect test_risk_engine test_dashboard
+test_alert (test_detect.Tests.test_alert) ... ok
+test_below_threshold (test_detect.Tests.test_below_threshold) ... ok
+test_boundary (test_detect.Tests.test_boundary) ... ok
+test_cli_invalid_header (test_detect.Tests.test_cli_invalid_header) ... ok
+test_cli_sample_json (test_detect.Tests.test_cli_sample_json) ... ok
+test_configurable (test_detect.Tests.test_configurable) ... ok
+test_empty (test_detect.Tests.test_empty) ... ok
+test_invalid_timestamp (test_detect.Tests.test_invalid_timestamp) ... ok
+test_ipv6 (test_detect.Tests.test_ipv6) ... ok
+test_just_outside_boundary (test_detect.Tests.test_just_outside_boundary) ... ok
+test_missing_and_invalid_identity (test_detect.Tests.test_missing_and_invalid_identity) ... ok
+test_missing_field (test_detect.Tests.test_missing_field) ... ok
+test_normalization (test_detect.Tests.test_normalization) ... ok
+test_out_of_order (test_detect.Tests.test_out_of_order) ... ok
+test_same_timestamp (test_detect.Tests.test_same_timestamp) ... ok
+test_separate_sources (test_detect.Tests.test_separate_sources) ... ok
+test_separate_users (test_detect.Tests.test_separate_users) ... ok
+test_spread_out (test_detect.Tests.test_spread_out) ... ok
+test_success (test_detect.Tests.test_success) ... ok
+test_suppression_and_rearm (test_detect.Tests.test_suppression_and_rearm) ... ok
+test_timezones (test_detect.Tests.test_timezones) ... ok
+test_absent_distinct_from_unknown (test_risk_engine.RiskTests.test_absent_distinct_from_unknown) ... ok
+test_all_severity_boundaries (test_risk_engine.RiskTests.test_all_severity_boundaries) ... ok
+test_cap_100 (test_risk_engine.RiskTests.test_cap_100) ... ok
+test_default_unknown (test_risk_engine.RiskTests.test_default_unknown) ... ok
+test_duplicate_corroboration_no_override (test_risk_engine.RiskTests.test_duplicate_corroboration_no_override) ... ok
+test_duplicate_mitigation_blocked (test_risk_engine.RiskTests.test_duplicate_mitigation_blocked) ... ok
+test_edr_override (test_risk_engine.RiskTests.test_edr_override) ... ok
+test_fixed_auth_overlap (test_risk_engine.RiskTests.test_fixed_auth_overlap) ... ok
+test_floor_zero (test_risk_engine.RiskTests.test_floor_zero) ... ok
+test_independent_indicators_sum (test_risk_engine.RiskTests.test_independent_indicators_sum) ... ok
+test_invalid_json_case (test_risk_engine.RiskTests.test_invalid_json_case) ... ok
+test_missing_reference_rejected (test_risk_engine.RiskTests.test_missing_reference_rejected) ... ok
+test_original_score (test_risk_engine.RiskTests.test_original_score) ... ok
+test_override_custom_weights (test_risk_engine.RiskTests.test_override_custom_weights) ... ok
+test_reduction (test_risk_engine.RiskTests.test_reduction) ... ok
+test_sample_report (test_risk_engine.RiskTests.test_sample_report) ... ok
+test_shared_observation_casefold (test_risk_engine.RiskTests.test_shared_observation_casefold) ... ok
+test_source_overlap (test_risk_engine.RiskTests.test_source_overlap) ... ok
+test_ti_override (test_risk_engine.RiskTests.test_ti_override) ... ok
+test_transitive_overlap (test_risk_engine.RiskTests.test_transitive_overlap) ... ok
+test_weight_validation (test_risk_engine.RiskTests.test_weight_validation) ... ok
+test_demo_and_reset (test_dashboard.DashboardTests.test_demo_and_reset) ... 2026-12-16 15:24:54.716 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_evidence_validation_and_weight (test_dashboard.DashboardTests.test_evidence_validation_and_weight) ... 2026-12-16 15:24:55.665 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_existing_detector_sample (test_dashboard.DashboardTests.test_existing_detector_sample) ... 2026-12-16 15:24:56.105 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_initial_unknown (test_dashboard.DashboardTests.test_initial_unknown) ... 2026-12-16 15:24:56.402 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 2.101s
+
+OK
+$ (cd additional-detections && python -m unittest -v)
+test_samples (test_detect.DetectionTests.test_samples) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+$ python risk_engine.py examples/synthetic-risk-case.json
+AUTHGUARD | Authentication risk assessment
+Experimental heuristic; investigation candidate, not confirmed compromise.
+Risk score: 80/100 | Critical | P1
+Raw applied points: 65
+Evidence coverage: 7/9 indicators reviewed
+Escalation override: Successful logon after failures with independent EDR corroboration; Critical floor (80), mitigation reduction disabled.
+
+EVIDENCE AND SCORE BREAKDOWN
+- Repeated authentication failures: PRESENT | reference: SYNTH-AUTH-001 | configured +20; applied +0 | Overlapping indicator; counted via success_after_failures
+- Successful login after failures: PRESENT | reference: SYNTH-AUTH-001 | configured +30; applied +30 | Counted
+- Multiple accounts targeted: ABSENT | reference: SYNTH-AUTH-REVIEW-002 | configured +15; applied +0 | Reviewed and not observed
+- Privileged account targeted: ABSENT | reference: SYNTH-IAM-003 | configured +25; applied +0 | Reviewed and not observed
+- Suspicious MFA activity: UNKNOWN | reference: not available | configured +15; applied +0 | Not evaluated; no points, evidence gap
+- Unusual source IP: PRESENT | reference: SYNTH-BASELINE-004 | configured +15; applied +15 | Counted
+- Threat intelligence: malicious IP match: UNKNOWN | reference: not available | configured +25; applied +0 | Not evaluated; no points, evidence gap
+- Correlated EDR alert: PRESENT | reference: SYNTH-EDR-005 | configured +20; applied +20 | Counted
+- Verified legitimate activity: PRESENT | reference: SYNTH-REVIEW-006 | configured -20; applied +0 | Reduction blocked by escalation override
+
+Unknown evidence: Suspicious MFA activity, Threat intelligence: malicious IP match
+Recommended analyst action: Escalate immediately to incident response; preserve evidence and assess authorized containment. Obtain missing evidence; a low score is not a clearance.
+Validate evidence and obtain authorization before containment.
+$ python -m compileall -q detect.py risk_engine.py dashboard.py test_risk_engine.py test_dashboard.py
+Compilation OK

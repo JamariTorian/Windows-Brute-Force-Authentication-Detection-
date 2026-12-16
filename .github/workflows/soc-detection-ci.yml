@@ -22,9 +22,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Compile Python modules
-        run: python -m compileall -q detect.py test_detect.py additional-detections
+        run: python -m compileall -q detect.py test_detect.py risk_engine.py test_risk_engine.py dashboard.py test_dashboard.py additional-detections
       - name: Test Windows brute force detection
         run: python -m unittest discover -s . -p 'test_detect.py' -v
+      - name: Test AuthGuard risk scoring
+        run: python -m unittest -v test_risk_engine
+      - name: Run AuthGuard synthetic sample
+        run: python risk_engine.py examples/synthetic-risk-case.json
       - name: Run brute force sample
         run: python detect.py sample-logs.csv
       - name: Test four additional detection labs
@@ -33,3 +37,18 @@ jobs:
       - name: Run additional detection samples
         working-directory: additional-detections
         run: python detect.py
+
+  dashboard-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dashboard.txt
+      - name: Install dashboard dependencies
+        run: python -m pip install -r requirements-dashboard.txt
+      - name: Test interactive dashboard
+        run: python -m unittest -v test_dashboard

@@ -15,3 +15,10 @@ generated. No screenshot has been fabricated. Future authorized lab evidence
 must be sanitized, attributed with capture date, source, scenario, redactions and
 its SHA-256 before publication. Keep genuine artifacts distinct from synthetic
 fixtures, and do not upload sensitive real logs to this public repository.
+
+## AuthGuard risk scoring extension
+
+[December 16, 2026 local risk validation](synthetic-risk-validation.txt)
+records the actual risk engine and Streamlit test execution, plus the synthetic
+risk report. The EDR and TI inputs in example cases are analyst-attested
+synthetic observations, not records sourced from live products.

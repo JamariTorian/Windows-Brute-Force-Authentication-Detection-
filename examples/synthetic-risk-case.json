@@ -1,0 +1,13 @@
+{
+  "evidence": {
+    "repeated_failures": {"state": "present", "reference": "SYNTH-AUTH-001"},
+    "success_after_failures": {"state": "present", "reference": "SYNTH-AUTH-001"},
+    "multiple_accounts": {"state": "absent", "reference": "SYNTH-AUTH-REVIEW-002"},
+    "privileged_account": {"state": "absent", "reference": "SYNTH-IAM-003"},
+    "suspicious_mfa": {"state": "unknown"},
+    "unusual_source": {"state": "present", "reference": "SYNTH-BASELINE-004"},
+    "malicious_ip": {"state": "unknown"},
+    "edr_alert": {"state": "present", "reference": "SYNTH-EDR-005"},
+    "verified_legitimate": {"state": "present", "reference": "SYNTH-REVIEW-006"}
+  }
+}
